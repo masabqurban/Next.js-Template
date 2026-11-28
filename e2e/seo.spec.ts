@@ -15,6 +15,9 @@ test.describe("SEO", () => {
       "href",
       /\/blog\/getting-started$/,
     );
+    await expect(
+      page.locator('link[rel="alternate"][type="application/rss+xml"]'),
+    ).toHaveAttribute("href", /\/rss\.xml$/);
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
       "content",
       "article",
@@ -82,6 +85,10 @@ test.describe("SEO", () => {
     expect(headers["content-security-policy"]).toContain(
       "frame-ancestors 'none'",
     );
+    expect(headers["content-security-policy"]).not.toContain(
+      "upgrade-insecure-requests",
+    );
+    expect(headers["strict-transport-security"]).toBeUndefined();
     expect(headers["x-content-type-options"]).toBe("nosniff");
     expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
     expect(headers["x-powered-by"]).toBeUndefined();

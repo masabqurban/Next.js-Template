@@ -29,5 +29,9 @@ export default defineConfig({
         url: baseURL,
         reuseExistingServer: !isCI,
         timeout: 120_000,
+        env: {
+          ...process.env,
+          ALLOW_LOCALHOST_SITE_URL: "1",
+        },
       },
 });

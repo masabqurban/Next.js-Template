@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
 
+import { siteConfig } from "@/config/site";
+
 import { absoluteUrl, createMetadata } from "./metadata";
 
 describe("createMetadata", () => {
-  it("sets the canonical URL and keeps the default share image", () => {
+  it("sets the canonical URL, RSS alternate, and keeps the default share image", () => {
     const metadata = createMetadata({ title: "About", path: "/about" });
 
     expect(metadata.title).toBe("About");
-    expect(metadata.alternates?.canonical).toBe("/about");
+    expect(metadata.alternates).toEqual({
+      canonical: "/about",
+      types: {
+        "application/rss+xml": [
+          { url: "/rss.xml", title: `${siteConfig.name} blog` },
+        ],
+      },
+    });
     expect(metadata.openGraph?.images).toEqual([
       expect.objectContaining({
         url: "/opengraph-image",

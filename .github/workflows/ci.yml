@@ -37,6 +37,8 @@ jobs:
     name: Build and end-to-end tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      ALLOW_LOCALHOST_SITE_URL: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

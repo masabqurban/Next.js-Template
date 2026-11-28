@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+const isHttpsSite = siteUrl.startsWith("https://");
 
 /**
  * Content Security Policy without nonces, so every page can still be served as
@@ -21,7 +23,7 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ...(!isDev && isHttpsSite ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const securityHeaders = [
@@ -29,10 +31,14 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  {
-    key: "Strict-Transport-Security",
-    value: "max-age=63072000; includeSubDomains; preload",
-  },
+  ...(!isDev && isHttpsSite
+    ? [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains",
+        },
+      ]
+    : []),
   {
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
@@ -50,8 +56,8 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   // Keep `next dev` from rewriting tracked AGENTS.md on startup.
   agentRules: false,
-  // Self-contained server in .next/standalone, used by the Dockerfile.
-  output: "standalone",
+  // Self-contained server in .next/standalone, enabled in Docker via NEXT_OUTPUT_STANDALONE=1.
+  output: process.env.NEXT_OUTPUT_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,
 
   images: {

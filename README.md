@@ -196,16 +196,17 @@ docker build -t nextjs-template --build-arg NEXT_PUBLIC_SITE_URL=https://example
 docker run -p 3000:3000 -e REVALIDATE_SECRET=change-me nextjs-template
 ```
 
-The image uses the standalone output, runs as the unprivileged `node` user, and checks `/api/health`. `NEXT_PUBLIC_*` variables are inlined at build time, so pass them as build arguments.
+The image sets `NEXT_OUTPUT_STANDALONE=1` to build the standalone output, runs as the unprivileged `node` user, and checks `/api/health`. `NEXT_PUBLIC_*` variables are inlined at build time, so pass them as build arguments.
 
 ### Environment variables
 
-| Variable                               | Required           | Description                                                                 |
-| -------------------------------------- | ------------------ | --------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                 | Yes, in production | Canonical site URL, used for metadata, the sitemap, feeds and social cards  |
-| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No                 | Google Search Console verification token                                    |
-| `REVALIDATE_SECRET`                    | No                 | Bearer token for `POST /api/revalidate`. If unset, the endpoint is disabled |
-| `TRUST_PROXY`                          | No                 | Set to `true` behind a trusted proxy so per-IP rate limiting reads headers  |
+| Variable                               | Required           | Description                                                                                                             |
+| -------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`                 | Yes, in production | Canonical site URL, used for metadata, the sitemap, feeds and social cards. Fails Vercel/CI prod builds if unset/local  |
+| `ALLOW_LOCALHOST_SITE_URL`             | No                 | Set to `1` to allow `http://localhost:3000` in production builds/E2E tests (set automatically by Playwright and CI E2E) |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No                 | Google Search Console verification token                                                                                |
+| `REVALIDATE_SECRET`                    | No                 | Bearer token for `POST /api/revalidate`. If unset, the endpoint is disabled                                             |
+| `TRUST_PROXY`                          | No                 | Set to `true` behind a trusted proxy so per-IP rate limiting reads headers                                              |
 
 ### On-demand revalidation
 

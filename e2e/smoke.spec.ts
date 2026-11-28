@@ -57,7 +57,15 @@ test("navigation works and marks the current page", async ({
   isMobile,
 }) => {
   await page.goto("/");
-  if (isMobile) await page.getByRole("button", { name: /open menu/i }).click();
+  if (isMobile) {
+    const trigger = page.getByRole("button", { name: /open menu/i });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      page.getByRole("button", { name: /close menu/i }),
+    ).toBeFocused();
+  }
 
   const nav = page.getByRole("navigation", {
     name: isMobile ? "Mobile" : "Main",
@@ -69,6 +77,17 @@ test("navigation works and marks the current page", async ({
   await expect(
     page.locator('nav[aria-label="Main"] a[aria-current="page"]'),
   ).toHaveText("Blog");
+});
+
+test("mobile menu restores focus on Escape", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Mobile menu is only visible on small viewports");
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: /open menu/i });
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
 });
 
 test("the skip link moves focus to the main content", async ({

@@ -50,7 +50,15 @@ export function createMetadata({
   return {
     ...(title ? { title } : {}),
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      // Keep RSS autodiscovery on every route since Next.js merges `alternates` shallowly.
+      types: {
+        "application/rss+xml": [
+          { url: "/rss.xml", title: `${siteConfig.name} blog` },
+        ],
+      },
+    },
     openGraph: {
       type,
       url: path,

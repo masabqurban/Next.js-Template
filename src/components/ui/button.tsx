@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils/cn";
 
 const variants = {
   primary:
-    "bg-accent text-accent-foreground shadow-sm hover:bg-brand-700 dark:hover:bg-brand-400",
+    "bg-accent text-accent-foreground shadow-sm hover:bg-brand-700 dark:hover:bg-brand-600",
   secondary:
     "border border-border bg-surface-raised text-foreground hover:bg-surface",
   ghost: "text-muted hover:bg-surface hover:text-foreground",

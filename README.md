@@ -205,6 +205,7 @@ The image uses the standalone output, runs as the unprivileged `node` user, and 
 | `NEXT_PUBLIC_SITE_URL`                 | Yes, in production | Canonical site URL, used for metadata, the sitemap, feeds and social cards  |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | No                 | Google Search Console verification token                                    |
 | `REVALIDATE_SECRET`                    | No                 | Bearer token for `POST /api/revalidate`. If unset, the endpoint is disabled |
+| `TRUST_PROXY`                          | No                 | Set to `true` behind a trusted proxy so per-IP rate limiting reads headers  |
 
 ### On-demand revalidation
 

@@ -47,4 +47,49 @@ describe("createMemoryRateLimiter", () => {
     expect(result.remaining).toBe(2);
     expect(result.reset).toBe(6000);
   });
+
+  it("sweeps expired keys before evicting active keys at maxKeys", async () => {
+    const { now, advance } = clock();
+    const limiter = createMemoryRateLimiter({
+      limit: 1,
+      windowMs: 1000,
+      now,
+      maxKeys: 2,
+    });
+
+    await limiter.limit("expired");
+    advance(1000);
+    await limiter.limit("active");
+    // Adding a third key triggers sweep(), removing "expired" while keeping "active".
+    await limiter.limit("new");
+
+    expect((await limiter.limit("active")).success).toBe(false);
+  });
+
+  it("evicts the least-recently-used key when maxKeys is reached inside the window", async () => {
+    const { now } = clock();
+    const limiter = createMemoryRateLimiter({
+      limit: 1,
+      windowMs: 1000,
+      now,
+      maxKeys: 2,
+    });
+
+    expect((await limiter.limit("a")).success).toBe(true);
+    expect((await limiter.limit("b")).success).toBe(true);
+    // Touch "a" so "b" becomes the least-recently-used key.
+    expect((await limiter.limit("a")).success).toBe(false);
+
+    // Adding "c" must evict "b" (not "a") to stay bounded at maxKeys = 2.
+    expect((await limiter.limit("c")).success).toBe(true);
+    expect((await limiter.limit("a")).success).toBe(false);
+    // "b" was evicted, so its counter was reset and it is allowed again.
+    expect((await limiter.limit("b")).success).toBe(true);
+  });
+
+  it("rejects non-positive maxKeys", () => {
+    expect(() =>
+      createMemoryRateLimiter({ limit: 1, windowMs: 1000, maxKeys: 0 }),
+    ).toThrow(RangeError);
+  });
 });

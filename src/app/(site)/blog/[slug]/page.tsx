@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -49,9 +50,31 @@ export async function generateMetadata({
   });
 }
 
-export default async function BlogPostPage({
+function BlogPostFallback() {
+  return (
+    <Container className="flex flex-col gap-10 pt-10 pb-20">
+      <div className="h-5 w-48 animate-pulse rounded bg-surface" />
+      <div className="flex max-w-3xl flex-col gap-4">
+        <div className="h-12 w-3/4 animate-pulse rounded bg-surface" />
+        <div className="h-6 w-2/3 animate-pulse rounded bg-surface" />
+      </div>
+    </Container>
+  );
+}
+
+export default function BlogPostPage({ params }: PageProps<"/blog/[slug]">) {
+  return (
+    <Suspense fallback={<BlogPostFallback />}>
+      <BlogPostContent params={params} />
+    </Suspense>
+  );
+}
+
+async function BlogPostContent({
   params,
-}: PageProps<"/blog/[slug]">) {
+}: {
+  params: PageProps<"/blog/[slug]">["params"];
+}) {
   const { slug } = await params;
   const [post, allPosts] = await Promise.all([getPost(slug), getPosts()]);
   // Unknown slugs get a real 404 status, not a 200 page that says "not found".

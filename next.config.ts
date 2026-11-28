@@ -48,6 +48,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // `<Link href>` and `router.push` are type-checked against the real routes.
   typedRoutes: true,
+  // Keep `next dev` from rewriting tracked AGENTS.md on startup.
+  agentRules: false,
   // Self-contained server in .next/standalone, used by the Dockerfile.
   output: "standalone",
   poweredByHeader: false,

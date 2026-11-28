@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -24,9 +25,31 @@ export async function generateMetadata({
   });
 }
 
-export default async function LegalPage({
+function LegalPageFallback() {
+  return (
+    <Container
+      size="narrow"
+      className="flex flex-col gap-10 pt-10 pb-20 sm:pb-28"
+    >
+      <div className="h-5 w-40 animate-pulse rounded bg-surface" />
+      <div className="h-10 w-64 animate-pulse rounded bg-surface" />
+    </Container>
+  );
+}
+
+export default function LegalPage({ params }: PageProps<"/legal/[slug]">) {
+  return (
+    <Suspense fallback={<LegalPageFallback />}>
+      <LegalPageContent params={params} />
+    </Suspense>
+  );
+}
+
+async function LegalPageContent({
   params,
-}: PageProps<"/legal/[slug]">) {
+}: {
+  params: PageProps<"/legal/[slug]">["params"];
+}) {
   const doc = getLegalDocument((await params).slug);
   if (!doc) notFound();
 

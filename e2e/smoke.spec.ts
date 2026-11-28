@@ -24,6 +24,7 @@ test("unknown routes return a real 404", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     /page not found/i,
   );
+  await expect(page.locator("main#main")).toHaveCount(1);
 });
 
 /*
@@ -42,6 +43,8 @@ test("unknown blog posts are noindex, then a cached 404", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     /page not found/i,
   );
+  await expect(page.locator("main#main")).toHaveCount(1);
+  await expect(page.locator("main main")).toHaveCount(0);
   await expect(
     page.locator('meta[name="robots"][content*="noindex"]').first(),
   ).toBeAttached();

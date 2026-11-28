@@ -16,7 +16,7 @@ type MemoryRateLimiterOptions = {
   windowMs: number;
   /** Injected for tests. */
   now?: () => number;
-  /** Sweep expired keys once the map holds this many entries. */
+  /** Maximum number of distinct keys held in memory before LRU eviction. */
   maxKeys?: number;
 };
 
@@ -35,6 +35,10 @@ export function createMemoryRateLimiter({
   now = Date.now,
   maxKeys = 10_000,
 }: MemoryRateLimiterOptions): RateLimiter {
+  if (maxKeys < 1) {
+    throw new RangeError("maxKeys must be at least 1");
+  }
+
   const hits = new Map<string, number[]>();
 
   function sweep(time: number) {
@@ -46,9 +50,21 @@ export function createMemoryRateLimiter({
   return {
     async limit(key) {
       const time = now();
-      if (hits.size >= maxKeys) sweep(time);
+      const existing = hits.get(key);
 
-      const recent = (hits.get(key) ?? []).filter((t) => time - t < windowMs);
+      if (existing !== undefined) {
+        // Refresh insertion order so active keys stay most-recently-used.
+        hits.delete(key);
+      } else if (hits.size >= maxKeys) {
+        sweep(time);
+        while (hits.size >= maxKeys) {
+          const oldestKey = hits.keys().next().value;
+          if (oldestKey === undefined) break;
+          hits.delete(oldestKey);
+        }
+      }
+
+      const recent = (existing ?? []).filter((t) => time - t < windowMs);
       const success = recent.length < limit;
       if (success) recent.push(time);
       hits.set(key, recent);

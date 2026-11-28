@@ -46,15 +46,18 @@ export async function submitContact(
   //    worked so the bot gets no signal to adapt to.
   if (formData.get("website")) return success;
 
-  // 2. Rate limit before doing any real work.
+  // 2. Rate limit before doing any real work. Skip when no trusted client IP
+  //    is available (e.g. `TRUST_PROXY` is unset) so callers don't share one bucket.
   const ip = getClientIp(await headers());
-  const { success: allowed } = await limiter.limit(`contact:${ip}`);
-  if (!allowed) {
-    return {
-      status: "error",
-      message: "Too many messages. Please wait a few minutes and try again.",
-      values: readValues(formData),
-    };
+  if (ip) {
+    const { success: allowed } = await limiter.limit(`contact:${ip}`);
+    if (!allowed) {
+      return {
+        status: "error",
+        message: "Too many messages. Please wait a few minutes and try again.",
+        values: readValues(formData),
+      };
+    }
   }
 
   // 3. Validate on the server. Client-side checks are a convenience only.

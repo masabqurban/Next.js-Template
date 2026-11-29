@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useId, useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,17 @@ function FieldError({ id, messages }: { id: string; messages?: string[] }) {
 }
 
 export function ContactForm() {
+  const [formKey, setFormKey] = useState(0);
+
+  return (
+    <ContactFormFields
+      key={formKey}
+      onReset={() => setFormKey((count) => count + 1)}
+    />
+  );
+}
+
+function ContactFormFields({ onReset }: { onReset: () => void }) {
   const [state, formAction, pending] = useActionState(
     submitContact,
     initialContactState,
@@ -38,11 +49,14 @@ export function ContactForm() {
     return (
       <div
         role="status"
-        className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-10 text-center"
+        className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-10 text-center"
       >
         <CheckCircle2 aria-hidden className="size-10 text-emerald-500" />
         <p className="text-lg font-semibold">Message sent</p>
         <p className="text-muted">{state.message}</p>
+        <Button type="button" variant="secondary" onClick={onReset}>
+          Send another message
+        </Button>
       </div>
     );
   }

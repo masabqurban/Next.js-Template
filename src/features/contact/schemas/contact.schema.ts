@@ -30,9 +30,11 @@ export const contactSchema = z.object({
       `Keep your name under ${contactLimits.name} characters.`,
     ),
   email: z
-    .email("Please enter a valid email address.")
+    .string()
     .trim()
-    .max(contactLimits.email),
+    .pipe(
+      z.email("Please enter a valid email address.").max(contactLimits.email),
+    ),
   topic: z.enum(contactTopics, "Please choose a topic."),
   message: z
     .string()

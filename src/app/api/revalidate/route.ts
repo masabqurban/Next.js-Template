@@ -27,9 +27,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const token =
-    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  if (!safeCompare(token, secret)) {
+  const authHeader = request.headers.get("authorization") ?? "";
+  const match = /^Bearer\s+(.+)$/i.exec(authHeader);
+  const token = match?.[1] ?? "";
+  if (!match || !safeCompare(token, secret)) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
 

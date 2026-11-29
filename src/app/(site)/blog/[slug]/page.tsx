@@ -20,9 +20,14 @@ import { articleJsonLd } from "@/lib/seo/json-ld";
 import { createMetadata } from "@/lib/seo/metadata";
 import { formatDate } from "@/lib/utils/format";
 
-/** Every post is prerendered at build time. */
+/**
+ * Every post is prerendered at build time.
+ * With `cacheComponents: true`, Next.js errors if `generateStaticParams` returns
+ * an empty array, so return a placeholder slug that resolves to `notFound()`.
+ */
 export async function generateStaticParams() {
-  return getPostSlugs();
+  const slugs = await getPostSlugs();
+  return slugs.length > 0 ? slugs : [{ slug: "__placeholder__" }];
 }
 
 export async function generateMetadata({

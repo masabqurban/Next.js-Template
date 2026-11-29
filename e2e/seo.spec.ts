@@ -79,6 +79,25 @@ test.describe("SEO", () => {
     expect(await rss.text()).toContain("<item>");
   });
 
+  test("manifest.webmanifest and PNG icons return 200", async ({ request }) => {
+    const manifestResponse = await request.get("/manifest.webmanifest");
+    expect(manifestResponse.status()).toBe(200);
+    const manifest = (await manifestResponse.json()) as {
+      icons: { src: string; sizes?: string; type?: string }[];
+    };
+
+    const pngIcons = manifest.icons.filter(
+      (icon) => icon.sizes === "192x192" || icon.sizes === "512x512",
+    );
+    expect(pngIcons).toHaveLength(2);
+
+    for (const icon of pngIcons) {
+      const iconResponse = await request.get(icon.src);
+      expect(iconResponse.status()).toBe(200);
+      expect(iconResponse.headers()["content-type"]).toContain("image/png");
+    }
+  });
+
   test("security headers are set", async ({ request }) => {
     const response = await request.get("/");
     const headers = response.headers();

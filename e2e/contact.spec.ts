@@ -35,7 +35,9 @@ test.describe("Contact form", () => {
     await expect(page.getByLabel("Name")).toHaveValue("Jane Doe");
   });
 
-  test("submits a valid message", async ({ page }) => {
+  test("submits a valid message and can reset to send another", async ({
+    page,
+  }) => {
     await page.goto("/contact");
     await page.getByLabel("Name").fill("Jane Doe");
     await page.getByLabel("Email").fill("jane@example.com");
@@ -46,5 +48,13 @@ test.describe("Contact form", () => {
     await page.getByRole("button", { name: "Send message" }).click();
 
     await expect(page.getByRole("status")).toContainText("Message sent");
+
+    await page.getByRole("button", { name: "Send another message" }).click();
+    await expect(page.getByLabel("Name")).toHaveValue("");
+    await expect(page.getByLabel("Email")).toHaveValue("");
+    await expect(page.getByLabel("Message")).toHaveValue("");
+    await expect(
+      page.getByRole("button", { name: "Send message" }),
+    ).toBeVisible();
   });
 });

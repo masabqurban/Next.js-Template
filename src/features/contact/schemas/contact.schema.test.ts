@@ -11,9 +11,13 @@ const valid = {
 
 describe("contactSchema", () => {
   it("accepts a valid message and trims whitespace", () => {
-    const result = contactSchema.safeParse(valid);
+    const result = contactSchema.safeParse({
+      ...valid,
+      email: " demo@example.com ",
+    });
     expect(result.success).toBe(true);
     expect(result.data?.name).toBe("Jane Doe");
+    expect(result.data?.email).toBe("demo@example.com");
   });
 
   it("rejects invalid fields with readable messages", () => {

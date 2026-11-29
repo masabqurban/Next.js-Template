@@ -9,7 +9,8 @@ import { renderOgImage } from "@/lib/seo/og-image";
  * a predictable one. Prerendered for every post at build time.
  */
 export async function generateStaticParams() {
-  return getPostSlugs();
+  const slugs = await getPostSlugs();
+  return slugs.length > 0 ? slugs : [{ slug: "__placeholder__" }];
 }
 
 export async function GET(

@@ -35,8 +35,8 @@ export function PostBody({ blocks }: { blocks: ContentBlock[] }) {
                 key={index}
                 className={`flex flex-col gap-2 ps-6 text-foreground/90 ${block.ordered ? "list-decimal" : "list-disc"}`}
               >
-                {block.items.map((item) => (
-                  <li key={item}>{item}</li>
+                {block.items.map((item, itemIndex) => (
+                  <li key={`${itemIndex}-${item}`}>{item}</li>
                 ))}
               </List>
             );

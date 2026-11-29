@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { getPosts } from "@/features/blog/server";
 import { legalDocuments } from "@/features/legal";
+import { escapeXml, latestModifiedDate } from "@/lib/seo/xml";
 
 /**
  * `lastModified` is only set where a real date exists. Stamping every URL with
@@ -11,8 +12,9 @@ import { legalDocuments } from "@/features/legal";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getPosts();
-  const url = (path: string) => `${siteConfig.url}${path === "/" ? "" : path}`;
-  const newestPost = posts[0]?.updatedAt ?? posts[0]?.publishedAt;
+  const url = (path: string) =>
+    escapeXml(`${siteConfig.url}${path === "/" ? "" : path}`);
+  const newestPost = latestModifiedDate(posts);
 
   return [
     { url: url("/"), changeFrequency: "weekly", priority: 1 },
